@@ -24,7 +24,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-Copy `.env.example` to `.env` and change `JWT_SECRET` before deploying. The backend creates its tables and demo citizen on startup. Set `DATABASE_URL` to a Postgres SQLAlchemy URL for hosted use. Deploy the frontend to Vercel and the API to Render or Railway; set `NEXT_PUBLIC_API_URL`, `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGINS` in the service environments.
+Copy `.env.example` to `.env` and change `JWT_SECRET` before deploying. The backend creates its tables and demo citizen on startup. Set `DATABASE_URL` to a Postgres SQLAlchemy URL for hosted use. Deploy the frontend from the project root to Vercel and the API from `backend/` to Render or Railway. On the API service, set `CORS_ORIGINS` to `http://localhost:3000,https://republic-of-nonsense.vercel.app`; on Vercel, set `NEXT_PUBLIC_API_URL` to the deployed API base URL, then redeploy the frontend.
 
 ## Notes
 

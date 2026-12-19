@@ -14,7 +14,8 @@ DB_URL = os.getenv('DATABASE_URL', 'sqlite:///./rn.db')
 engine = create_engine(DB_URL, connect_args={'check_same_thread': False} if DB_URL.startswith('sqlite') else {})
 pwd = CryptContext(schemes=['bcrypt'], deprecated='auto'); SECRET=os.getenv('JWT_SECRET','local-development-secret-change-me')
 app=FastAPI(title='Republic of Nonsense API')
-app.add_middleware(CORSMiddleware,allow_origins=os.getenv('CORS_ORIGINS','http://localhost:3000').split(','),allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
+allowed_origins = [origin.strip() for origin in os.getenv('CORS_ORIGINS', 'http://localhost:3000,https://republic-of-nonsense.vercel.app').split(',') if origin.strip()]
+app.add_middleware(CORSMiddleware,allow_origins=allowed_origins,allow_credentials=True,allow_methods=['*'],allow_headers=['*'])
 
 class User(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
