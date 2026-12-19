@@ -86,6 +86,10 @@ def startup():
     if 'is_seeded' not in {column['name'] for column in inspect(engine).get_columns('dispute')}:
         with engine.begin() as connection:
             connection.exec_driver_sql('ALTER TABLE dispute ADD COLUMN is_seeded BOOLEAN NOT NULL DEFAULT FALSE')
+    with engine.begin() as connection:
+        connection.exec_driver_sql("DELETE FROM vote WHERE user_id IN (SELECT id FROM user WHERE is_demo = 1 AND rn_number != 'RN-00000')")
+        connection.exec_driver_sql("DELETE FROM notification WHERE user_id IN (SELECT id FROM user WHERE is_demo = 1 AND rn_number != 'RN-00000')")
+        connection.exec_driver_sql("DELETE FROM user WHERE is_demo = 1 AND rn_number != 'RN-00000'")
     with Session(engine) as s:
         if not s.exec(select(User).where(User.rn_number=='RN-00000')).first():s.add(User(rn_number='RN-00000',display_name='Citizen Demo',is_demo=True))
         if not s.exec(select(Law)).first():
@@ -104,22 +108,6 @@ def startup():
             if dispute.text in sample_texts and not dispute.is_seeded:
                 dispute.is_seeded=True
                 s.add(dispute)
-        s.commit()
-        voters=[]
-        for i in range(12):
-            rn=f'RN-{90000+i:05d}'
-            voter=s.exec(select(User).where(User.rn_number==rn)).first()
-            if not voter:
-                voter=User(rn_number=rn,display_name=f'Panel Citizen {i+1}',is_demo=True)
-                s.add(voter);s.flush()
-            voters.append(voter)
-        for i,d in enumerate(s.exec(select(Dispute)).all()):
-            present=s.exec(select(Vote).where(Vote.dispute_id==d.id)).all()
-            for j,voter in enumerate(voters):
-                if len(present)>=8:break
-                if any(v.user_id==voter.id for v in present):continue
-                choice='AYE' if ((i*5+j*3)%11)<6 else 'NAH'
-                s.add(Vote(dispute_id=d.id,user_id=voter.id,choice=choice));present.append(Vote(dispute_id=d.id,user_id=voter.id,choice=choice))
         s.commit()
 @app.post('/auth/signup')
 def signup(p:Payload,s:Session=Depends(db)):
