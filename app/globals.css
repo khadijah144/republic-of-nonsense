@@ -48,3 +48,21 @@
 .termfoot{position:absolute;left:42px;bottom:18px;margin:0;color:#757767;font-size:9px;letter-spacing:.08em}
 .overlay{background:rgba(6,8,7,.72);backdrop-filter:blur(5px)}.modal{border-radius:10px;box-shadow:0 24px 80px rgba(0,0,0,.3)}
 @media(max-width:760px){.enter{padding:20px 16px}.terminal{min-height:68vh}.termhead{padding:13px 15px;font-size:8px}.termcontent{padding:26px 20px 58px;min-height:62vh;font-size:12px}.termfoot{left:20px;bottom:16px}.bootlog{font-size:9px}.terminal:before{opacity:.18}}
+
+/* Circular loading progress around the Republic mark. */
+.route-loading,.loading-overlay{display:grid;place-items:center;align-content:center;gap:16px}
+.route-loading{position:fixed;inset:0;z-index:20;background:var(--paper)}
+.loading-overlay{position:fixed;inset:0;z-index:20;background:rgba(246,244,238,.82);backdrop-filter:blur(6px);color:#292821}
+.loading-emblem{width:92px;height:92px;position:relative;display:grid;place-items:center}
+.loading-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.loading-track,.loading-progress{fill:none;stroke-width:3}
+.loading-track{stroke:rgba(125,119,104,.2)}
+.loading-progress{stroke:var(--orange);stroke-linecap:round;stroke-dasharray:0 270;animation:ring-fill 1.35s ease-in-out infinite,ring-turn 2.4s linear infinite;transform-origin:center}
+.loading-emblem img{width:43px;height:43px;object-fit:contain}
+.loading-caption{font:9px var(--mono);letter-spacing:.2em;color:var(--stone);text-align:center}
+@keyframes ring-fill{0%{stroke-dasharray:4 270}55%{stroke-dasharray:205 270}100%{stroke-dasharray:4 270}}
+@keyframes ring-turn{to{transform:rotate(360deg)}}
+.app.dark .loading-overlay{background:rgba(23,25,24,.84);color:#f6f4ee}
+.enter .loading-overlay{background:rgba(7,9,8,.88);color:#d8d7c7}
+.enter .loading-caption{color:#b8c68a}
+@media(prefers-reduced-motion:reduce){.loading-progress{animation:none;stroke-dasharray:110 270}}
